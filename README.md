@@ -1,4 +1,5 @@
 
+
 # RISC-V 32-Bit CPU and FPGA System
 
 ## Overview
@@ -8,8 +9,8 @@ Currently, the CPU successfully runs a real-time bare-metal software application
 
 
 https://github.com/user-attachments/assets/b49799b7-60f1-4f75-a8e8-e7608a30277d
-
-
+<img width="310" height="165" alt="Screenshot 2027-01-01 at 12 23 12 AM" src="https://github.com/user-attachments/assets/062551ec-f7d8-4063-a2a9-f8301784d575" />
+<img width="677" height="313" alt="Screenshot 2027-01-01 at 12 22 11 AM" src="https://github.com/user-attachments/assets/61867d4b-814f-4791-baa9-c28ecabf0fa6" />
 <img width="3681" height="2591" alt="BF6F1D92-E367-4972-8367-19C32E7E3AA8_1_201_a" src="https://github.com/user-attachments/assets/ca3e8b9b-f755-42e1-81db-29e3e95c95c5" />
 
 ## Architecture & Implementation
