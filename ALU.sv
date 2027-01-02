@@ -4,8 +4,7 @@ module ALU(
     input logic [31:0] A,
     input logic [31:0] B,
     input logic [3:0] AluOp,
-    output logic [31:0] result,
-    output logic all_zero
+    output logic [31:0] result
 );
 
 localparam ADD  = 4'b0000;
@@ -24,14 +23,13 @@ logic [32:0] adder_result;
 logic subtract;
 logic overflow;
 
-assign all_zero = (result==0);
 // Create wire to be reused so adder is reused and zero extend ~B to not interfere with CO bit
 assign adder_result =  A + (subtract ? {1'b0, ~B} : B) + subtract;
 // Overflow happens if A and B have different signs and the result sign is flipped.
 assign overflow = (A[31] ^ B[31]) & (A[31] ^ adder_result[31]);
 
 // Flag is needed to force subtraction for SLT and SLTU
-assign subtract = (AluOp == 4'b1000) || (AluOp == 4'b0011) || (AluOp == 4'b0010);
+assign subtract = (AluOp == SUB) || (AluOp == SLTU) || (AluOp == SLT);
 
 always_comb begin
     case(AluOp)
