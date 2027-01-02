@@ -45,7 +45,7 @@ logic isIO, IsMemWrite;
 logic RegWrite_WB, MemtoReg_WB, Jump_WB, fwd_data1_WB, fwd_data2_WB;
 logic [31:0] result_WB, write_data_reg_WB, read_data_WB;
 logic [4:0] write_addr_WB;
-logic [7:0] PC_plus4_WB;
+logic [8:0] PC_plus4_WB;
 
 
 // Instruction Fetch Stage
@@ -165,7 +165,7 @@ always_ff @(posedge clk, posedge rst) begin
         PC_IF <= 1'b0;
     end else begin
         if (JB_taken) begin 
-            PC_IF <= result_EX[7:0];
+            PC_IF <= {result_EX[7:1], 1'b0}; // exclude bottom bit because PC is always aligned 
         end else if (!stall) begin
             PC_IF <= PC_IF + 4; // Stall PC if hazard detected
         end 
@@ -185,13 +185,13 @@ always_ff @(posedge clk, posedge rst) begin
         Jump_WB <= Jump_MEM;
         result_WB <= result_MEM;
         write_addr_WB <= write_addr_MEM;
-        PC_plus4_WB <= PC_MEM + 4; 
+        PC_plus4_WB <= {1'b0, PC_MEM} + 9'd4; 
         read_data_WB <= data_IO_mem;
     end
 end
 
 // Write back stage
-assign write_data_reg_WB = Jump_WB ? {24'd0, PC_plus4_WB} : (MemtoReg_WB ? read_data_WB : result_WB);
+assign write_data_reg_WB = Jump_WB ? {23'd0, PC_plus4_WB} : (MemtoReg_WB ? read_data_WB : result_WB);
 
 // Instantiate modules and assign ports
 ROM u_ROM (

@@ -24,11 +24,10 @@ localparam [6:0] OP_AUIPC = 7'b0010111;  // U-Type
 always_comb begin
     case (opcode) 
         OP_RTYPE:   begin controls = 8'b10000000; AluOp = {funct7[5],funct3}; end
-        OP_ITYPE:   begin controls = 8'b10100000; AluOp = {1'b0,funct3}; end
-        OP_LW:      begin controls = 8'b10101000; AluOp = 4'b0000; end
-        OP_SW:      begin controls = 8'b00110000; AluOp = 4'b0000; end
-        OP_BEQ:     begin controls = 8'b01100001; AluOp = 4'b0000; end // look into finishing B and S type instructions using funct3
-        OP_JAL:     begin controls = 8'b11100011; AluOp = 4'b0000; end
+        OP_ITYPE:   begin controls = 8'b10100000; AluOp = (funct3 == 3'b101) ? {funct7[5], funct3} : {1'b0, funct3}; end
+        OP_LW:      begin controls = (funct3 == 3'b010) ? 8'b10101000 : 8'b00000000; AluOp = 4'b0000; end
+        OP_SW:      begin controls = (funct3 == 3'b010) ? 8'b00110000 : 8'b00000000; AluOp = 4'b0000; end
+        OP_BEQ:     begin controls = (funct3 == 3'b000) ? 8'b01100001 : 8'b00000000; AluOp = 4'b0000; end // look into finishing B and S type instructions using funct3        OP_JAL:     begin controls = 8'b11100011; AluOp = 4'b0000; end
         OP_LUI:     begin controls = 8'b10000100; AluOp = 4'b0000; end
         OP_JALR:    begin controls = 8'b10100011; AluOp = 4'b0000; end
         OP_AUIPC:   begin controls = 8'b11100000; AluOp = 4'b0000; end
