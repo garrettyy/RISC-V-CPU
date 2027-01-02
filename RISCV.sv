@@ -165,7 +165,7 @@ always_ff @(posedge clk, posedge rst) begin
         PC_IF <= 1'b0;
     end else begin
         if (JB_taken) begin 
-            PC_IF <= {result_EX[7:1], 1'b0}; // exclude bottom bit because PC is always aligned 
+            PC_IF <= {result_EX[7:1], 1'b0}; // clear bottom bit (RV32I 2-byte / even alignment for JALR)
         end else if (!stall) begin
             PC_IF <= PC_IF + 4; // Stall PC if hazard detected
         end 
