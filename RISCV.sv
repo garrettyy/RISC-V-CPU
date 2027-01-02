@@ -35,15 +35,15 @@ logic equal_EX, less_than_unsigned_EX, greater_than_unsigned_EX, not_equal_EX;
 
 // MEM stage 
 logic [7:0] PC_MEM;
-logic RegWrite_MEM, MemWrite_MEM, MemtoReg_MEM, lui_MEM, Jump_MEM, fwd_data1_MEM, fwd_data2_MEM;
-logic [31:0] result_MEM, read_data_MEM, write_data_st_MEM, imm_MEM;
+logic RegWrite_MEM, MemWrite_MEM, MemtoReg_MEM, Jump_MEM, fwd_data1_MEM, fwd_data2_MEM;
+logic [31:0] result_MEM, read_data_MEM, write_data_st_MEM;
 logic [4:0] write_addr_MEM;
 logic [31:0] data_IO_mem;
 logic isIO, IsMemWrite;
 
 // WB stage 
-logic RegWrite_WB, MemtoReg_WB, Jump_WB, lui_WB, fwd_data1_WB, fwd_data2_WB;
-logic [31:0] result_WB, write_data_reg_WB, imm_WB, read_data_WB;
+logic RegWrite_WB, MemtoReg_WB, Jump_WB, fwd_data1_WB, fwd_data2_WB;
+logic [31:0] result_WB, write_data_reg_WB, read_data_WB;
 logic [4:0] write_addr_WB;
 logic [7:0] PC_plus4_WB;
 
@@ -119,7 +119,7 @@ assign B = AluSrc2_EX ? imm_EX : fwd_or_original2;
 // No need to account for J type instructions because they will flush and not need to forward rd
 always_comb begin
     if (fwd_data1_MEM) begin
-        fwd_or_original1 =  lui_MEM ? imm_MEM : result_MEM;
+        fwd_or_original1 =  result_MEM;
     end else begin
         if (fwd_data1_WB) begin
             fwd_or_original1 = write_data_reg_WB;
@@ -129,7 +129,7 @@ always_comb begin
     end
 
     if (fwd_data2_MEM) begin
-        fwd_or_original2 =  lui_MEM ? imm_MEM : result_MEM;
+        fwd_or_original2 = result_MEM;
     end else begin
         if (fwd_data2_WB) begin
             fwd_or_original2 = write_data_reg_WB;
@@ -144,19 +144,16 @@ always_ff @(posedge clk, posedge rst) begin
         RegWrite_MEM <= 1'b0;
         MemWrite_MEM <= 1'b0;
         MemtoReg_MEM <= 1'b0;
-        lui_MEM <= 1'b0;
         Jump_MEM <= 1'b0;
     end else begin
         PC_MEM <= PC_EX;
         RegWrite_MEM <= RegWrite_EX;
         MemWrite_MEM <= MemWrite_EX;
         MemtoReg_MEM <= MemtoReg_EX;
-        lui_MEM <= lui_EX;
         Jump_MEM <= Jump_EX;
-        result_MEM <= result_EX;
-        write_data_st_MEM <= fwd_or_original2; 
-        imm_MEM <= imm_EX; 
-        write_addr_MEM <= write_addr_EX; 
+        result_MEM <= lui_EX ? imm_EX : result_EX;
+        write_data_st_MEM <= fwd_or_original2;
+        write_addr_MEM <= write_addr_EX;
     end
 end
 
@@ -181,23 +178,20 @@ always_ff @(posedge clk, posedge rst) begin
     if (rst) begin
         RegWrite_WB <= 1'b0;
         MemtoReg_WB <= 1'b0;
-        lui_WB <= 1'b0;
         Jump_WB <= 1'b0;
     end else begin
         RegWrite_WB <= RegWrite_MEM;
         MemtoReg_WB <= MemtoReg_MEM;
-        lui_WB <= lui_MEM;
         Jump_WB <= Jump_MEM;
         result_WB <= result_MEM;
         write_addr_WB <= write_addr_MEM;
         PC_plus4_WB <= PC_MEM + 4; 
-        imm_WB <= imm_MEM;
         read_data_WB <= data_IO_mem;
     end
 end
 
 // Write back stage
-assign write_data_reg_WB = Jump_WB ? {24'd0, PC_plus4_WB} : (lui_WB ? imm_WB : (MemtoReg_WB ? read_data_WB : result_WB));
+assign write_data_reg_WB = Jump_WB ? {24'd0, PC_plus4_WB} : (MemtoReg_WB ? read_data_WB : result_WB);
 
 // Instantiate modules and assign ports
 ROM u_ROM (

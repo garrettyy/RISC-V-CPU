@@ -60,10 +60,7 @@ The CPU's instruction memory and data memory are initialized using SystemVerilog
 ## Future Roadmap
 
 
-### 1. Additional B-Type and S-Type Instructions
+### Additional B-Type and S-Type Instructions
 Focusing on completing the most commonly used branch and store instructions via `funct3` decoding:
 * **B-Type Branch Instructions**: Expand branching beyond `BEQ` to support `BNE`, `BLT`, `BGE`, `BLTU`, and `BGEU` using a branch comparator in the Execute stage.
 * **S-Type Store Instructions**: Expand stores beyond `SW` to support `SB` and `SH` using `funct3` and byte-offset (`addr[1:0]`) byte-enable masking in Data Memory.
-
-### 2. Verification Scope
-Advanced verification methodologies (such as an automated self-checking inline-assembler testbench) are not planned for this project. Verification is kept to basic simulation and FPGA hardware testing so the focus stays on RTL design and pipelined microarchitecture.
